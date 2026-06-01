@@ -17,6 +17,7 @@ class ModbusRTUComm {
     void begin(unsigned long baud, uint32_t config = SERIAL_8N1);
     void setTimeout(unsigned long timeout);
     ModbusRTUCommError readAdu(ModbusADU& adu);
+    ModbusRTUCommError lastError() const { return _lastError; }
     bool writeAdu(ModbusADU& adu);
 
   private:
@@ -28,6 +29,7 @@ class ModbusRTUComm {
     unsigned long _bytePeriod;
     unsigned long _postDelay;
     unsigned long _readTimeout = 0;
+    ModbusRTUCommError _lastError = MODBUS_RTU_COMM_SUCCESS;
 
 };
 

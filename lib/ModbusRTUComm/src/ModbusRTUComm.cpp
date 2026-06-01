@@ -57,7 +57,10 @@ ModbusRTUCommError ModbusRTUComm::readAdu(ModbusADU& adu) {
   adu.setRtuLen(0);
   unsigned long startMillis = millis();
   while (!_serial.available()) {
-    if (millis() - startMillis >= _readTimeout) return MODBUS_RTU_COMM_TIMEOUT;
+    if (millis() - startMillis >= _readTimeout) {
+      _lastError = MODBUS_RTU_COMM_TIMEOUT;
+      return _lastError;
+    }
   }
   uint16_t len = 0;
   unsigned long startMicros = micros();
@@ -72,13 +75,16 @@ ModbusRTUCommError ModbusRTUComm::readAdu(ModbusADU& adu) {
   while (micros() - startMicros < _frameTimeout);
   if (_serial.available()) {
     adu.setRtuLen(0);
-    return MODBUS_RTU_COMM_FRAME_ERROR;
+    _lastError = MODBUS_RTU_COMM_FRAME_ERROR;
+    return _lastError;
   }
   if (!adu.crcGood()) {
     adu.setRtuLen(0);
-    return MODBUS_RTU_COMM_CRC_ERROR;
+    _lastError = MODBUS_RTU_COMM_CRC_ERROR;
+    return _lastError;
   }
-  return MODBUS_RTU_COMM_SUCCESS;
+  _lastError = MODBUS_RTU_COMM_SUCCESS;
+  return _lastError;
 }
 
 bool ModbusRTUComm::writeAdu(ModbusADU& adu) {
